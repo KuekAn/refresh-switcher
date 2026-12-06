@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="service_description">Switches the screen refresh rate to High while one of your chosen apps (such as StarNote) is on screen, and back to your usual setting when you leave. It only looks at which app is in front.</string>
+</resources>

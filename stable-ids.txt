@@ -1,0 +1,2 @@
+com.refreshswitcher:string/service_description = 0x7f010000
+com.refreshswitcher:xml/switcher_service = 0x7f020000

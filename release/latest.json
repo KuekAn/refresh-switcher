@@ -1,0 +1,7 @@
+{
+  "versionCode": 4,
+  "versionName": "1.3",
+  "apk": "RefreshSwitcher-1.3.apk",
+  "sha256": "9669144e3a2d7f9562f36d4d302ffa52f30aefcc2940ae07b0afadad9a233961",
+  "notes": "Toast on/off and duration settings; in-app update check"
+}
