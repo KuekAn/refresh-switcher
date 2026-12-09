@@ -13,6 +13,9 @@ import android.widget.TextView;
 
 import java.util.Locale;
 
+import com.refreshswitcher.kit.DebugLog;
+import com.refreshswitcher.kit.KitUi;
+
 /** "Toast & updates" screen, opened from the bar added on top of the main screen. */
 public class ExtrasActivity extends Activity {
     private LinearLayout root;
@@ -86,6 +89,17 @@ public class ExtrasActivity extends Activity {
         });
     }
 
+    @Override
+    public boolean onCreateOptionsMenu(android.view.Menu m) {
+        KitUi.addMenu(m);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(android.view.MenuItem item) {
+        return KitUi.onMenu(this, item) || super.onOptionsItemSelected(item);
+    }
+
     private void check() {
         updateButton.setEnabled(false);
         updateStatus.setText("Checking...");
@@ -94,6 +108,7 @@ public class ExtrasActivity extends Activity {
                 Updater.Release r = Updater.fetchLatest();
                 runOnUiThread(() -> {
                     updateButton.setEnabled(true);
+                    DebugLog.add(this, "update check: latest is " + r.versionName + " (build " + r.versionCode + ")");
                     if (r.versionCode > Updater.installedCode(this)) {
                         pending = r;
                         updateStatus.setText("Version " + r.versionName + " is available."
@@ -107,6 +122,7 @@ public class ExtrasActivity extends Activity {
                 runOnUiThread(() -> {
                     updateButton.setEnabled(true);
                     updateStatus.setText("Couldn't check: " + e.getMessage());
+                    DebugLog.add(this, "update check failed: " + e);
                 });
             }
         }, "update-check").start();
@@ -125,6 +141,7 @@ public class ExtrasActivity extends Activity {
                 runOnUiThread(() -> {
                     updateButton.setEnabled(true);
                     updateStatus.setText("Update failed: " + e.getMessage());
+                    DebugLog.add(this, "update failed: " + e);
                 });
             }
         }, "update-install").start();

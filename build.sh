@@ -18,8 +18,8 @@ rm -rf build && mkdir -p build/classes build/stubs build/dex build/apk
     -o build/base.apk build/res.zip
 
 # 2. Compile new code against stubs of the original Refresh class
-"$J/javac.exe" -source 11 -target 11 -nowarn -cp "$(cygpath -w "$AJ")" -d build/stubs stubs/com/refreshswitcher/*.java
-"$J/javac.exe" -source 11 -target 11 -nowarn -cp "$(cygpath -w "$AJ");build/stubs" -d build/classes src/com/refreshswitcher/*.java
+"$J/javac.exe" -source 11 -target 11 -nowarn -cp "$(cygpath -w "$AJ")" -d build/stubs $(find stubs -name "*.java")
+"$J/javac.exe" -source 11 -target 11 -nowarn -cp "$(cygpath -w "$AJ");build/stubs" -d build/classes $(find src -name "*.java")
 cmd //c "$(cygpath -w "$BT/d8.bat")" --release --min-api 31 --lib "$(cygpath -w "$AJ")" \
     --classpath "$(cygpath -w build/stubs)" --output "$(cygpath -w build/dex)" \
     $(cd build/classes && find . -name '*.class' | sed 's#^\./#build/classes/#')

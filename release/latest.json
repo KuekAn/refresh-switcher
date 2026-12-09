@@ -1,7 +1,7 @@
 {
-  "versionCode": 4,
-  "versionName": "1.3",
-  "apk": "RefreshSwitcher-1.3.apk",
-  "sha256": "9669144e3a2d7f9562f36d4d302ffa52f30aefcc2940ae07b0afadad9a233961",
-  "notes": "Toast on/off and duration settings; in-app update check"
+  "versionCode": 5,
+  "versionName": "1.4",
+  "apk": "RefreshSwitcher-1.4.apk",
+  "sha256": "35a132ecafac8b62a2ccfb92c445b2322ab7ba0526fe68a644be6d9188866613",
+  "notes": "Overflow menu with Show log (debug log), Toast & updates moved into the menu"
 }

@@ -18,8 +18,11 @@ public class InstallReceiver extends BroadcastReceiver {
                 confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 c.startActivity(confirm);
             }
-        } else if (status != PackageInstaller.STATUS_SUCCESS) {
+        } else if (status == PackageInstaller.STATUS_SUCCESS) {
+            com.refreshswitcher.kit.DebugLog.add(c, "update installed");
+        } else {
             String msg = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
+            com.refreshswitcher.kit.DebugLog.add(c, "update install failed: " + msg + " (status " + status + ")");
             Toast.makeText(c, "Update failed: " + (msg != null ? msg : "status " + status),
                     Toast.LENGTH_LONG).show();
         }

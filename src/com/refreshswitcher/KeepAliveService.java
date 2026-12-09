@@ -18,6 +18,8 @@ import android.os.SystemClock;
 import android.provider.Settings;
 import android.util.Log;
 
+import com.refreshswitcher.kit.DebugLog;
+
 /**
  * Foreground service that
  *  1. keeps the process at foreground priority so the system / Honor power
@@ -45,7 +47,7 @@ public class KeepAliveService extends Service {
             ctx.startForegroundService(new Intent(ctx, KeepAliveService.class));
         } catch (Exception e) {
             // Background-start restrictions; the watchdog alarm or next process start retries.
-            Log.w(TAG, "keep-alive start refused: " + e);
+            DebugLog.add(ctx, "keep-alive start refused: " + e);
         }
     }
 
@@ -53,6 +55,7 @@ public class KeepAliveService extends Service {
     public void onCreate() {
         super.onCreate();
         goForeground();
+        DebugLog.add(this, "keep-alive started");
         lastMode = readMode();
         observer = new ContentObserver(handler) {
             @Override
@@ -96,7 +99,7 @@ public class KeepAliveService extends Service {
                 startForeground(NOTIF_ID, n);
             }
         } catch (Exception e) {
-            Log.w(TAG, "startForeground failed: " + e);
+            DebugLog.add(this, "startForeground failed: " + e);
         }
     }
 
@@ -122,6 +125,7 @@ public class KeepAliveService extends Service {
         } catch (Throwable t) {
             name = String.valueOf(mode);
         }
+        DebugLog.add(this, "refresh rate now " + name + (Extras.toastOn(this) ? " (toast shown)" : ""));
         if (Extras.toastOn(this)) Glance.show(this, name + " refresh");
     }
 
@@ -131,10 +135,11 @@ public class KeepAliveService extends Service {
             try {
                 Refresh.scheduleWatchdog(KeepAliveService.this);
                 if (!Refresh.serviceRunning(KeepAliveService.this)) {
+                    DebugLog.add(KeepAliveService.this, "switcher service not running; asking 1.0 auto-repair");
                     Refresh.repairServiceAsync(KeepAliveService.this, "keep-alive check", () -> { });
                 }
             } catch (Throwable t) {
-                Log.w(TAG, "keep-alive check failed: " + t);
+                DebugLog.add(KeepAliveService.this, "keep-alive check failed: " + t);
             }
             handler.postDelayed(this, CHECK_MS);
         }
@@ -148,6 +153,7 @@ public class KeepAliveService extends Service {
 
     @Override
     public void onDestroy() {
+        DebugLog.add(this, "keep-alive stopped; restarting in 3 s");
         handler.removeCallbacks(check);
         handler.removeCallbacks(showToast);
         if (observer != null) getContentResolver().unregisterContentObserver(observer);
@@ -165,7 +171,7 @@ public class KeepAliveService extends Service {
             am.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP,
                     SystemClock.elapsedRealtime() + 3_000L, pi);
         } catch (Exception e) {
-            Log.w(TAG, "restart schedule failed: " + e);
+            DebugLog.add(this, "restart schedule failed: " + e);
         }
     }
 

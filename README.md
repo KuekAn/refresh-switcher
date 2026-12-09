@@ -2,7 +2,7 @@
 
 A small Android accessibility app for Honor/Huawei tablets (used on a MagicPad 2 and a MatePad 11). It sets the screen refresh rate (`Settings.Secure hw_screen_freq`: 0 Standard, 1 High, 2 Dynamic) to **High** while a chosen app (StarNote by default) is in front, and puts back your usual mode when you leave it.
 
-**Install:** download the newest APK from [`release/`](release/). After that, the app can update itself: open it, tap **Toast & updates**, then **Check for update**.
+**Install:** download the newest APK from [`release/`](release/). After that, the app can update itself: open it, open the ⋮ menu, tap **Toast & updates**, then **Check for update**.
 
 ## How this repo is put together
 
@@ -21,7 +21,8 @@ The original 1.0 source was lost, so later versions are built on top of the 1.0 
 
 - **Switch toast** (`KeepAliveService`, `Glance`): a brief "High refresh" / "Dynamic refresh" toast after each switch. It watches `hw_screen_freq` and waits 400 ms, so the High/Dynamic/High flicker during app launch shows only one toast. You can turn it off, and choose how long it stays up (0.3 to 3.5 s, default 0.7 s; Android's own shortest toast is about 2 s, so the app hides it early). A manual change in Settings also shows a toast.
 - **Keep-alive** (`KeepAliveService`): a foreground service with a silent ongoing notification (channel "Keep running", which you can hide). Every 60 s it checks that the accessibility service is running and calls the existing 1.0 repair code if it isn't. If the service is stopped or the app is swiped away, it restarts itself about 3 s later.
-- **Toast & updates screen** (`ExtrasActivity`, `App`): `App` adds a button above the 1.0 main screen that opens it.
+- **⋮ menu on the 1.0 main screen** (`MenuHook`, `App`): the 1.0 screen can't be edited, so `App` wraps its window callback, which is how the action bar builds its menu. The menu has **Toast & updates** (`ExtrasActivity`) and **Show log**.
+- **Show log** (shared kit in `src/com/refreshswitcher/kit/`, only its log screen is used here): keep-alive events, toasts, update checks, plus each entry of 1.0's own switch history, mirrored from its prefs. HONOR drops app lines from logcat, so the log is kept in the app's storage.
 - **Updater** (`Updater`, `InstallReceiver`): fetches `release/latest.json` from this repo, downloads the APK, checks its SHA-256, and installs it with PackageInstaller. On Android 12+ an app updating itself usually needs no confirmation tap. It needs "Install unknown apps" allowed for Refresh Switcher; Android asks for it the first time.
 
 1.0 already had a watchdog alarm, a boot/update receiver, auto-repair of the accessibility setting, and a battery-optimisation exemption prompt.
